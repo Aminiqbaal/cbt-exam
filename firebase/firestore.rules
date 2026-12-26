@@ -1,0 +1,7 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // Semua akses lewat backend (Admin SDK melewati rules).
+    match /{document=**} { allow read, write: if false; }
+  }
+}
