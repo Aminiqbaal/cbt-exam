@@ -103,6 +103,28 @@ func main() {
 	// HTTP router
 	mux := http.NewServeMux()
 
+	// Public endpoint: API status
+	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+
+		_ = json.NewEncoder(w).Encode(map[string]string{
+			"app":    "CBT Exam API",
+			"status": "ok",
+		})
+	})
+
+	// Public endpoint: Health check
+	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+
+		_ = json.NewEncoder(w).Encode(map[string]string{
+			"app":    "CBT Exam API",
+			"status": "ok",
+		})
+	})
+
 	handle := func(pattern string, h http.HandlerFunc) {
 		mux.Handle(pattern, auth.Require(verify, h, all...))
 	}
@@ -148,7 +170,7 @@ func main() {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(doc.Data())
+		_ = json.NewEncoder(w).Encode(doc.Data())
 	})
 
 	// Register application routes
@@ -166,7 +188,7 @@ func main() {
 	portal.Routes(mux, verify, sessionStore{examStore{db}, fa})
 	portal.ProfileRoutes(mux, verify, sessionStore{examStore{db}, fa})
 
-	// Firebase Storage
+	// Firebase Storage (optional)
 	var bucket *storage.BucketHandle
 
 	if name := os.Getenv("STORAGE_BUCKET"); name != "" {
