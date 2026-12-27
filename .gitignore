@@ -6,5 +6,4 @@ audio-data/
 
 *firebase-adminsdk*.json
 serviceAccountKey.json
-web/
 .DS_Store
